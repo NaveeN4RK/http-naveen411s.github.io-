@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naveen S — Network Engineer</title>
+<meta name="description" content="Naveen S, Network Engineer: Cisco Meraki, VMware SD-WAN, Palo Alto firewalls and AWS. Try the live failover demo.">
+<meta property="og:title" content="Naveen S — Network Engineer">
+<meta property="og:description" content="Cut a WAN link and watch traffic reroute. An interactive portfolio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231657ff'/%3E%3Cpath d='M8 23V9l16 14V9' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: product launch page; the "product demo" is a live SD-WAN failover */
+:root{--bg:#eef2f8;--card:#fff;--fg:#0d1b2e;--mute:#4f6079;--line:#d3dcea;--blue:#1657ff;--on-blue:#fff;--fiber:#ffc21a;--ok:#087a60;--bad:#c8323a;--term:#0b1526;--term-fg:#d7e3f7;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1322;--card:#111d31;--fg:#e8eefb;--mute:#9db0ce;--line:#243552;--blue:#6c94ff;--on-blue:#07101f;--ok:#41d3a8;--bad:#ff7b82;--term:#050b15;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1322;--card:#111d31;--fg:#e8eefb;--mute:#9db0ce;--line:#243552;--blue:#6c94ff;--on-blue:#07101f;--ok:#41d3a8;--bad:#ff7b82;--term:#050b15;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--body)}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.7rem,7vw,5rem);font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:800;letter-spacing:-.015em}
+h3{font-size:1.2rem}
+p{margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--fiber);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px 22px;height:64px}
+.logo{font:800 1.2rem var(--display);color:var(--fg);text-decoration:none;margin-right:auto}
+nav{display:flex;gap:20px}
+nav a{color:var(--mute);text-decoration:none;font-weight:500;font-size:.95rem}
+nav a.on,nav a:hover{color:var(--fg)}
+nav a.on{box-shadow:0 2px 0 var(--fiber)}
+#bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--blue);width:0}
+button{font:600 .95rem var(--body);cursor:pointer;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 15px}
+button:hover{border-color:var(--blue)}
+.btn{display:inline-block;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 22px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+section{padding-block:72px 0}
+.lead{color:var(--mute);max-width:60ch;margin-top:12px;font-size:1.1rem}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;padding-block:56px 0}
+.hero>*,.two>*{min-width:0}
+.status{display:inline-flex;align-items:center;gap:8px;font:600 .8rem var(--mono);color:var(--ok);margin-bottom:18px}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1 em{font-style:normal;color:var(--blue)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+#net{width:100%;height:auto;display:block}
+#net line{stroke:var(--line);stroke-width:4}
+#net line.live{stroke:var(--blue)}
+#net line.cut{stroke:var(--bad);stroke-dasharray:6 8}
+#net line.hit{stroke:transparent;stroke-width:28;cursor:pointer}
+#net rect{fill:var(--card);stroke:var(--fg);stroke-width:2}
+#net text{fill:var(--fg);font:600 15px var(--mono);text-anchor:middle}
+#net text.s{fill:var(--mute);font-weight:400;font-size:13px}
+#net circle{fill:var(--fiber);stroke:var(--fg);stroke-width:1}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links button{flex:1;min-width:120px;font:600 .8rem var(--mono)}
+.links button[aria-pressed=true]{color:var(--bad);border-color:var(--bad)}
+#log{font:400 .78rem/1.7 var(--mono);color:var(--mute);margin-top:12px;min-height:5.2em}
+#state{font:600 .85rem var(--mono);color:var(--ok)}
+#state.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:64px;border-block:1px solid var(--line)}
+.stats div{padding:22px 12px}
+.stats b{display:block;font:800 2.2rem var(--display)}
+.stats span{color:var(--mute);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:24px 16px}
+.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.skills{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+.skills>*{min-width:0}
+#skillList{display:flex;flex-wrap:wrap;gap:10px}
+#skillList button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+#skillInfo h3{margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts button{text-align:left;font-weight:500}
+.opts button.right{border-color:var(--ok);color:var(--ok)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+#feedback{margin-top:14px;min-height:3.2em}
+.ticket{font:600 .8rem var(--mono);color:var(--bad)}
+.tabs ul{margin:16px 0 0;padding-left:20px}
+.tabs li{margin-bottom:8px}
+.term{background:var(--term);color:var(--term-fg);border-radius:16px;padding:18px;font:400 .85rem/1.6 var(--mono);margin-top:24px}
+#out{height:260px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term form{display:flex;gap:8px;border-top:1px solid #243552;padding-top:12px}
+.term input{flex:1;min-width:0;background:transparent;border:0;color:inherit;font:400 16px var(--mono)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quick button{font:400 .8rem var(--mono)}
+dl{display:grid;grid-template-columns:200px 1fr;margin:24px 0 0;border-top:1px solid var(--line)}
+dt,dd{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd{color:var(--mute);min-width:0}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--mute);margin-top:8px}
+.contact{margin-top:80px;background:var(--term);color:#fff;padding-block:64px}
+.contact p{color:#b9c8e2;margin-top:10px;max-width:55ch}
+.contact .btn{background:var(--fiber);border-color:var(--fiber);color:#0d1b2e}
+footer{background:var(--term);color:#8fa3c4;font-size:.85rem;padding-bottom:28px}
+@media(max-width:860px){.hero,.two,.skills{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}}
+.muted{color:var(--mute)}.small{font-size:.85rem;margin-top:8px}
+.social{display:flex;gap:18px;margin-top:18px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px}
+.tiles a{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--fg);transition:transform .2s}
+.tiles a:hover{transform:translateY(-4px);border-color:var(--blue)}
+.tiles svg{width:100%;height:90px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
+.tiles b{display:block;font:800 1.3rem var(--display);margin-top:10px}.tiles span{color:var(--mute);font-size:.95rem}
+#refs pre{font:400 .85rem/1.7 var(--mono);overflow-x:auto;color:var(--mute);margin:10px 0 0}
+.repos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:8px}
+.repos a{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--fg)}
+.repos a:hover{border-color:var(--blue)}.repos span{color:var(--mute);font-size:.95rem}.repos small{font:400 .8rem var(--mono);color:var(--blue);margin-top:auto}
+.lab{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:start}.lab>*{min-width:0}
+#stage{height:380px;perspective:1400px;overflow:hidden;position:relative;cursor:grab;touch-action:pan-y;user-select:none;border-radius:10px;background:radial-gradient(ellipse at 50% 60%,#2b4068,#0b1526 75%)}
+#box{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#box canvas{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.controls label{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--mute)}
+#spin[aria-pressed=true],#parts button[aria-pressed=true]{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+#pinfo{margin-top:14px;min-height:5em}
+.closeup{overflow-x:auto;border-radius:12px;background:#0b1526;padding:14px;margin-top:8px}
+#close{display:block;margin:auto;height:auto}
+@media(max-width:860px){.tiles,.lab{grid-template-columns:1fr}#stage{height:300px}header .wrap{flex-wrap:wrap;height:auto;padding-block:10px;row-gap:6px}nav{display:flex;order:3;width:100%;justify-content:space-between;gap:8px;overflow-x:auto}nav a{font-size:.85rem;white-space:nowrap}html{scroll-padding-top:100px}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header .wrap{gap:8px 10px}
+nav{gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav a{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;transition:background .2s,color .2s}
+nav a svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--blue);color:var(--on-blue);box-shadow:none}
+.hbtn{font:600 .9rem var(--body);text-decoration:none;background:var(--fiber);color:#0d1b2e;border-radius:10px;padding:8px 14px}
+kbd{font:400 .7rem var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mute)}
+#openSearch{display:flex;gap:8px;align-items:center}
+#up{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 6px 18px #0003}
+dialog{width:min(560px,92vw);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);padding:12px;margin-top:12vh}
+dialog::backdrop{background:#050b15aa}
+dialog input,.find input{width:100%;min-width:0;font:400 16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+#plist{max-height:50vh;overflow-y:auto;margin-top:8px;display:grid;gap:2px}
+#plist button{display:flex;justify-content:space-between;gap:12px;text-align:left;border-color:transparent;font-weight:500}
+#plist button.sel{background:var(--blue);color:var(--on-blue)}
+#plist small{opacity:.7}
+.find{display:flex;gap:8px;margin-top:24px}.find input{background:var(--card)}.find button{white-space:nowrap}
+.research{align-self:center;font-weight:600}
+@media(max-width:1180px){#openSearch kbd{display:none}nav a{padding:5px 8px}}
+@media(min-width:861px) and (max-width:1020px){nav a span{display:none}nav a svg{display:block}}
+@media(max-width:860px){
+ header{position:sticky}
+ header .wrap{flex-wrap:nowrap;height:60px;padding-block:0}
+ nav{position:fixed;left:0;right:0;bottom:0;width:auto;order:0;z-index:7;justify-content:space-around;gap:0;border-radius:0;border-width:1px 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));overflow:visible}
+ nav a{flex:1;flex-direction:column;gap:2px;padding:4px 0;font-size:.68rem}
+ nav a svg{display:block}
+ footer{padding-bottom:96px}
+ #up{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ html{scroll-padding-top:72px}
+}
+@media(max-width:560px){#openSearch,.hbtn{padding:7px 10px}}
+@media(max-width:560px){#net text{font-size:18px}#net text.s{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+#store{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.dev{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.dev.ok{border-color:var(--ok)}.dev.bad{border-color:var(--bad)}.dev.off{border-style:dashed;opacity:.75}
+.dev small{font:400 .72rem var(--mono);color:var(--mute)}.dev button{font-size:.8rem;padding:6px;margin-top:auto}
+.dev label{display:flex;gap:6px;align-items:center;font-size:.75rem;color:var(--mute)}
+.dev select,.dev input,.pingbar select{flex:1;min-width:0;width:100%;font:400 16px var(--body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
+.pingbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}.pingbar label{display:flex;gap:8px;align-items:center}.pingbar select{width:auto}
+#sout{height:320px;overflow:auto;white-space:pre}
+#sprompt{color:#ffc21a;white-space:nowrap}
+#try .quick{align-items:center}#try span{font-weight:600;min-width:110px;font-size:.9rem}
+#task.done{color:var(--ok);font-weight:600}
+@media(max-width:900px){#store,.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}nav a{font-size:.62rem!important}#sout{font-size:.72rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Naveen S</a>
+    <nav aria-label="Pages"><a href="#home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></a><a href="#gear" title="Gear lab" aria-label="Gear lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM6 12h1M10 12h1M14 12h4"/></svg><span>Gear lab</span></a><a href="#lab" title="Switch lab" aria-label="Switch lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3zM7 11v3M11 11v3M15 11v3"/></svg><span>Lab</span></a><a href="#play" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9l3 3-3 3M13 15h4"/></svg><span>Play</span></a><a href="#learn" title="Learn" aria-label="Learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7l1 2 1-2h7v13h-7l-1 2-1-2H4zM12 7v13"/></svg><span>Learn</span></a><a href="#projects" title="Projects" aria-label="Projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z"/></svg><span>Projects</span></a><a href="#about" title="About" aria-label="About"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 20c1-7 15-7 16 0z"/></svg><span>About</span></a></nav>
+    <button id="openSearch" aria-haspopup="dialog">Search <kbd>Ctrl K</kbd></button>
+    <a class="hbtn" href="#contact">Contact</a>
+    <button id="theme" aria-label="Switch light or dark theme">◐</button>
+  </div>
+  <div id="bar"></div>
+</header>
+
+<main id="top" class="wrap">
+<div class="page" data-page="home">
+  <div class="hero">
+    <div>
+      <div class="status"><span class="dot"></span>Network Engineer at Hexaware</div>
+      <h1>Naveen S keeps stores <em>online.</em></h1>
+      <p class="lead">2+ years supporting enterprise networks: Cisco Meraki, VMware SD-WAN, Palo Alto firewalls and AWS. Go ahead, cut a link and see what happens.</p>
+      <div class="cta"><a class="btn primary" href="#contact">Get in touch</a><a class="btn" href="#gear">Explore the hardware in 3D</a></div>
+      <p class="social"><a href="https://www.linkedin.com/in/naveen-s-1b8794247" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/naveen_411s" target="_blank" rel="noopener">Instagram</a><a href="https://github.com/NaveeN4RK" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+    <div class="panel">
+      <div id="state" role="status">● All links healthy</div>
+      <svg id="net" viewBox="0 0 520 330" role="img" aria-label="Network diagram: a store connects through three WAN links to a hub, firewall and cloud"></svg>
+      <div class="links" id="linkBtns"></div>
+      <div id="log" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><b data-n="2" data-s="+">2+</b><span>years in network engineering</span></div>
+    <div><b>L1–L3</b><span>incident support</span></div>
+    <div><b>P1/P2</b><span>major incident investigations</span></div>
+    <div><b data-n="4">4</b><span>industries: retail, e-commerce, banking, healthcare</span></div>
+  </div>
+
+  <div class="tiles">
+    <a href="#gear"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M14 22 32 10h80L94 22zM94 22l18-12v24L94 48z"/><path d="M14 22h80v26H14z"/><path d="M22 31h8v8h-8zM34 31h8v8h-8zM46 31h8v8h-8zM58 31h8v8h-8zM76 33h12v4H76z"/></svg><b>Gear lab</b><span>Rotate switches, a firewall, an SD-WAN edge and an access point.</span></a>
+    <a href="#lab"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M10 18h100v24H10z"/><path d="M20 26h9v9h-9zM36 26h9v9h-9zM52 26h9v9h-9zM68 26h9v9h-9zM88 30h12"/></svg><b>Switch lab</b><span>Configure VLANs on a practice store switch.</span></a>
+    <a href="#play"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M20 8h80v44H20z"/><path d="m32 20 10 10-10 10M52 40h24"/></svg><b>Play</b><span>Take an on-call ticket or use the terminal.</span></a>
+    <a href="#about"><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 8a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM36 54c2-24 46-24 48 0z"/></svg><b>About me</b><span>Skills, experience, training and education.</span></a>
+  </div>
+</div>
+
+<div class="page" data-page="about" hidden>
+  <section id="skills">
+    <h2>The feature set</h2>
+    <p class="lead">Pick a skill to see how I use it on the job.</p>
+    <div class="chips" id="cats"></div>
+    <div class="skills">
+      <div id="skillList"></div>
+      <div class="panel" id="skillInfo" aria-live="polite"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="page" data-page="gear" hidden>
+  <section>
+    <h2>Gear lab</h2>
+    <p class="lead">Drag to rotate. Pick a part to light it up and see what it does.</p>
+    <div class="chips" id="devs"></div>
+    <div class="lab">
+      <div class="panel">
+        <div id="stage" tabindex="0" role="img" aria-label="Rotatable 3D model. Use arrow keys to turn it."><div id="box"></div></div>
+        <div class="controls">
+          <button data-view="-12,-28">Angle</button><button data-view="0,0">Front</button><button data-view="0,180">Back</button><button data-view="-90,0">Top</button><button id="spin" aria-pressed="false">Spin</button>
+          <label>Zoom <input id="zoom" type="range" min="0.7" max="1.8" step="0.05" value="1"></label>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="dname"></h3><p class="muted" id="dwhat"></p>
+        <div class="opts" id="parts"></div>
+        <p id="pinfo" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="muted" id="close-t" style="margin-top:20px"></p>
+    <div class="closeup"><canvas id="close"></canvas></div>
+    <p class="muted small">Simplified illustrations based on published port lists. Sizes and positions are approximate.</p>
+  </section>
+</div>
+
+<div class="page" data-page="play" hidden>
+  <section id="incident">
+    <h2>You're on call. What do you do?</h2>
+    <p class="lead">Practice scenarios modelled on network operations work. Pick a topic.</p>
+    <div class="chips" id="topics"></div>
+    <div class="panel" style="margin-top:24px">
+      <div class="ticket" id="tno"></div>
+      <h3 id="q" style="margin-top:8px"></h3>
+      <div class="opts" id="opts"></div>
+      <p id="feedback" aria-live="polite"></p>
+      <div class="cta" style="margin-top:8px"><button id="next" hidden>Next ticket</button><a id="research" class="research" target="_blank" rel="noopener">Research this topic online</a></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="page" data-page="about" hidden>
+  <section id="work">
+    <h2>In production</h2>
+    <p class="lead">Network Engineer, Hexaware Technologies. Network and firewall operations for a major UK retailer, across stores and corporate sites.</p>
+    <div class="chips" id="tabBtns"></div>
+    <div class="panel tabs" id="tab"></div>
+  </section>
+
+</div>
+
+<div class="page" data-page="play" hidden>
+  <section id="terminal">
+    <h2>Prefer the command line?</h2>
+    <p class="lead">Type <b>help</b>, or tap a command. Up arrow repeats, Tab completes.</p>
+    <div class="term">
+      <div id="out" aria-live="polite"></div>
+      <form id="cli"><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command"></form>
+    </div>
+    <div class="quick" id="quick"></div>
+  </section>
+
+</div>
+
+<div class="page" data-page="about" hidden>
+  <section id="specs">
+    <h2>Tech specs</h2>
+    <dl>
+      <dt>Operating systems</dt><dd>Windows, Linux, macOS</dd>
+      <dt>Tools</dt><dd>Meraki Dashboard, Palo Alto Panorama, VMware SD-WAN Orchestrator, ServiceNow, Jira, Wireshark, PuTTY</dd>
+      <dt>Automation and AI</dt><dd>Python, shell scripting, generative AI, prompt engineering</dd>
+      <dt>Ways of working</dt><dd>ITIL v4, Agile, Waterfall</dd>
+      <dt>Training</dt><dd>CCNA (certification in progress), Palo Alto Firewall, VMware SD-WAN, AWS Fundamentals, ITIL v4, Generative AI and Prompt Engineering</dd>
+      <dt>Education</dt><dd>B.Sc. Information Technology, KPR College of Arts Science and Research, 2022–2025</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Questions recruiters ask</h2>
+    <details><summary>Are you CCNA certified?</summary><p>Not yet. I have taken CCNA training and the certification is in progress.</p></details>
+    <details><summary>What level of support do you handle?</summary><p>L1 through L3 for network, firewall and connectivity incidents, including P1 and P2 major incidents.</p></details>
+    <details><summary>Do you work with vendors and ISPs?</summary><p>Yes. I coordinate with ISPs, field engineers and third-party vendors on faults, circuit installations and maintenance.</p></details>
+    <details><summary>How do you use AI?</summary><p>I use generative AI and prompt engineering to speed up troubleshooting, automation, documentation and knowledge management.</p></details>
+  </section>
+</div>
+
+<div class="page" data-page="lab" hidden>
+  <section>
+    <h2>Switch lab</h2>
+    <p class="lead">A practice store network with VLANs already set up. Change it, break it, ping it.</p>
+    <div class="panel" style="margin-top:24px">
+      <b>Fix a fault</b>
+      <div class="chips" id="faults" style="margin-block:12px"></div>
+      <p id="task" role="status">Pick a fault, or explore the working network.</p>
+      <div class="cta" style="margin-top:10px"><button id="hint" hidden>Show hint</button><button id="reset">Reset lab</button></div>
+    </div>
+    <h3 style="margin-top:28px">Store devices</h3>
+    <p class="muted small">Edit VLAN, IP or port here, or use the command line. Both stay in step.</p>
+    <div id="store"></div>
+    <div class="pingbar"><label>Ping from <select id="from"></select></label><label>to <select id="to"></select></label><button id="pingBtn">Ping</button></div>
+    <div class="term">
+      <div id="sout" role="log"></div>
+      <form id="scli"><label for="scmd" id="sprompt"></label><input id="scmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sh vl br"></form>
+    </div>
+    <div id="try"></div>
+    <p class="muted small">A simplified Cisco IOS-style simulator for practice. Meraki switches are managed from the Dashboard instead.</p>
+  </section>
+</div>
+
+<div class="page" data-page="learn" hidden>
+  <section>
+    <h2>Learn and research</h2>
+    <p class="lead">Official docs and references, plus a web search for anything else.</p>
+    <form id="find" class="find" role="search"><label for="fq" class="sr">Search resources</label><input id="fq" type="search" placeholder="Try VLAN, firewall, subnet…" autocomplete="off"><button>Search the web</button></form>
+    <div class="chips" id="rtopics"></div>
+    <div class="repos" id="res"></div>
+    <p class="muted" id="resNone" hidden>No saved resource matches. Use “Search the web”.</p>
+  </section>
+  <section>
+    <h2>Quick reference</h2>
+    <div id="refs" style="margin-top:20px"></div>
+  </section>
+</div>
+
+<div class="page" data-page="projects" hidden>
+  <section>
+    <h2>Projects</h2>
+    <p class="lead">Public repositories from my GitHub, newest first.</p>
+    <p class="muted" id="repoMsg" role="status" style="margin-top:20px">Loading repositories…</p>
+    <div class="repos" id="repos"></div>
+    <div class="cta"><a class="btn" href="https://github.com/NaveeN4RK" target="_blank" rel="noopener">Open my GitHub</a></div>
+  </section>
+</div>
+</main>
+<button id="up" aria-label="Back to top" hidden>↑</button>
+<dialog id="pal" aria-label="Search this site"><input id="pq" placeholder="Jump to a page, device or action" autocomplete="off" aria-label="Search this site"><div id="plist"></div></dialog>
+
+<div class="contact" id="contact">
+  <div class="wrap">
+    <h2>Let's connect</h2>
+    <p>Hiring for network operations, SD-WAN or network security? I'd like to hear about it.</p>
+    <div class="cta" id="reach"></div>
+  </div>
+</div>
+<footer><div class="wrap">© 2026 Naveen S</div></footer>
+
+<script>
+/* ===== EDIT THIS: add your contact details between the quotes ===== */
+const CONTACT = { email: "", linkedin: "https://www.linkedin.com/in/naveen-s-1b8794247", instagram: "https://www.instagram.com/naveen_411s", github: "https://github.com/NaveeN4RK" };
+/* ================================================================= */
+const $ = s => document.querySelector(s);
+const el = (tag, text, parent) => { const e = document.createElement(tag); if (text) e.textContent = text; if (parent) parent.append(e); return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* theme + scroll */
+const root = document.documentElement;
+try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch {}
+$('#theme').onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+};
+const navs = [...document.querySelectorAll('nav a')];
+addEventListener('scroll', () => { $('#bar').style.width = (scrollY / Math.max(1, document.body.scrollHeight - innerHeight) * 100) + '%'; }, { passive: true });
+const PAGES = ['home','gear','lab','play','learn','projects','about'];
+function route() {
+  const h = location.hash.slice(1);
+  if (h === 'contact') return $('#contact').scrollIntoView();
+  const page = PAGES.includes(h) ? h : 'home';
+  document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== page);
+  navs.forEach(a => a.classList.toggle('on', a.hash === '#' + page));
+  scrollTo({ top: 0, behavior: 'instant' });
+  dispatchEvent(new Event('pagechange'));
+}
+addEventListener('hashchange', route);
+
+/* ===== failover demo ===== */
+const N = { store:[55,165], edge:[160,165], hub:[360,165], fw:[465,165], aws:[465,45], isp0:[260,55], isp1:[260,165], isp2:[260,275] };
+const WAN = [{name:'Fibre', sub:'primary'}, {name:'Broadband', sub:'secondary'}, {name:'4G', sub:'backup'}];
+const down = [false,false,false];
+const active = () => down.indexOf(false);
+const NS = 'http://www.w3.org/2000/svg';
+const svg = $('#net');
+const mk = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text) e.textContent = text; svg.append(e); return e; };
+const line = (a, b) => mk('line', {x1:N[a][0], y1:N[a][1], x2:N[b][0], y2:N[b][1]});
+const trunk = [line('store','edge'), line('hub','fw'), line('fw','aws')];
+const wanLines = WAN.map((w,i) => [line('edge','isp'+i), line('isp'+i,'hub')]);
+WAN.forEach((w,i) => ['edge','hub'].forEach(end => { const h = line(end,'isp'+i); h.classList.add('hit'); h.onclick = () => toggle(i); }));
+const dots = [0,1,2,3].map(() => mk('circle', {r:6}));
+const box = (k, label, sub, w=82) => { const [x,y] = N[k]; mk('rect', {x:x-w/2, y:y-23, width:w, height:46, rx:9}); mk('text', {x, y:y+5}, label); if (sub) mk('text', {x, y:y+42, class:'s'}, sub); };
+box('store','Store','LAN + Wi-Fi'); box('edge','Edge','SD-WAN',76); box('hub','Hub','',70); box('fw','FW','Palo Alto',70); box('aws','AWS','',70);
+WAN.forEach((w,i) => box('isp'+i, w.name, w.sub, 108));
+const btns = WAN.map((w,i) => { const b = el('button', '', $('#linkBtns')); b.onclick = () => toggle(i); return b; });
+function log(msg) {
+  const d = el('div', new Date().toLocaleTimeString([], {hour12:false}) + '  ' + msg); $('#log').prepend(d);
+  while ($('#log').children.length > 3) $('#log').lastChild.remove();
+}
+function paint() {
+  const a = active();
+  wanLines.forEach((ls,i) => ls.forEach(l => l.setAttribute('class', down[i] ? 'cut' : i === a ? 'live' : '')));
+  trunk.forEach(l => l.setAttribute('class', a < 0 ? '' : 'live'));
+  btns.forEach((b,i) => { b.textContent = (down[i] ? 'Restore ' : 'Cut ') + WAN[i].name; b.setAttribute('aria-pressed', down[i]); });
+  const s = $('#state'); s.classList.toggle('bad', a !== 0);
+  s.textContent = a === 0 ? (down.some(Boolean) ? '● Primary path up, a backup link is down' : '● All links healthy') : a > 0 ? '● Running on ' + WAN[a].name + ', raise it with the ISP' : '● P1: store offline';
+  if (a < 0 || calm) dots.forEach(d => d.style.display = 'none'); else dots.forEach(d => d.style.display = '');
+}
+function toggle(i) {
+  const before = active(); down[i] = !down[i]; const after = active();
+  log(WAN[i].name + (down[i] ? ' link DOWN' : ' link restored'));
+  if (before !== after) log(after < 0 ? 'No path left. Major incident opened.' : 'SD-WAN moved traffic to ' + WAN[after].name);
+  paint();
+}
+paint(); log('Monitoring started. Try cutting the fibre.');
+if (!calm) (function frame(t) {
+  const a = active();
+  if (a >= 0) {
+    const path = ['store','edge','isp'+a,'hub','fw','aws'].map(k => N[k]);
+    const lens = path.slice(1).map((p,i) => Math.hypot(p[0]-path[i][0], p[1]-path[i][1]));
+    const total = lens.reduce((x,y) => x+y);
+    dots.forEach((d,n) => {
+      let at = ((t || 0) * .11 + n * total / dots.length) % total, i = 0;
+      while (at > lens[i]) at -= lens[i++];
+      const f = at / lens[i];
+      d.setAttribute('cx', path[i][0] + (path[i+1][0]-path[i][0]) * f);
+      d.setAttribute('cy', path[i][1] + (path[i+1][1]-path[i][1]) * f);
+    });
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* count-up */
+if (!calm) document.querySelectorAll('[data-n]').forEach(b => {
+  const n = +b.dataset.n, s = b.dataset.s || ''; let i = 0;
+  const tick = setInterval(() => { b.textContent = ++i + s; if (i >= n) clearInterval(tick); }, 220);
+});
+
+/* ===== skills ===== */
+const SKILLS = [
+ ['Networking','Cisco switching','Deploying, replacing and configuring Cisco switches, and troubleshooting LAN, switching and routing issues.'],
+ ['Networking','Cisco Meraki','Managing access points from the Meraki Dashboard and fixing wireless performance and user access problems.'],
+ ['Networking','VMware SD-WAN','Investigating VeloCloud, WAN circuit and ISP connectivity issues from the Orchestrator.'],
+ ['Networking','Wireshark','Reading packet captures and logs to find faults and performance bottlenecks.'],
+ ['Security','Palo Alto firewalls','Supporting firewall policy changes and administration, including through Panorama.'],
+ ['Security','VPN','Troubleshooting VPN connectivity for sites and users.'],
+ ['Security','Vulnerability remediation','Helping remediate vulnerabilities and apply network security best practices.'],
+ ['Cloud and automation','AWS','Cloud services and cloud networking concepts, working alongside cloud teams.'],
+ ['Cloud and automation','Python and shell','Scripting to automate routine work.'],
+ ['Cloud and automation','Generative AI','Writing effective prompts to speed up troubleshooting and documentation.'],
+ ['Service management','ServiceNow','Handling incidents, problems, changes and service requests.'],
+ ['Service management','ITIL v4','Running incident, change and problem management to SLA.'],
+ ['Service management','Root cause analysis','Finding why it broke, then writing the incident report and knowledge article.']
+];
+let cat = 'All', picked = 'VMware SD-WAN';
+function drawSkills() {
+  $('#cats').replaceChildren(); $('#skillList').replaceChildren();
+  ['All', ...new Set(SKILLS.map(s => s[0]))].forEach(c => { const b = el('button', c, $('#cats')); b.setAttribute('aria-pressed', c === cat);
+    b.onclick = () => { cat = c; const first = SKILLS.find(s => c === 'All' || s[0] === c); if (c !== 'All') picked = first[1]; drawSkills(); }; });
+  SKILLS.filter(s => cat === 'All' || s[0] === cat).forEach(s => { const b = el('button', s[1], $('#skillList')); b.setAttribute('aria-pressed', s[1] === picked);
+    b.onclick = () => { picked = s[1]; drawSkills(); }; });
+  const s = SKILLS.find(x => x[1] === picked); $('#skillInfo').replaceChildren(); el('h3', s[1], $('#skillInfo')); el('p', s[2], $('#skillInfo'));
+}
+drawSkills();
+
+/* ===== incident game ===== */
+/* Add a ticket: copy one line. t = topic, q = question, o = options (first is correct, they get shuffled), why = explanation */
+const CASES = [
+ {t:'Wi-Fi', q:"A store reports that Wi-Fi is down in one area. The tills on cable are fine. Where do you start?", o:["Check that area's access points and their switch ports in the Meraki Dashboard","Reboot the store firewall","Ask the ISP to replace the circuit"], why:'Wired devices work, so the WAN is fine. Narrow it to the access points, their power and their switch ports.'},
+ {t:'SD-WAN', q:'A site shows offline in the SD-WAN Orchestrator. What is your first move?', o:['Confirm the scope: power at site, each circuit, any recent change','Push a firmware upgrade','Close the alert and wait'], why:'Establish scope before changing anything. That tells you whether to call the site, the ISP or look at a change.'},
+ {t:'Firewall', q:'One application stopped working right after a firewall policy change. Internet is fine.', o:['Check traffic logs for denies, then fix or roll back through change management','Replace the switch','Allow all traffic permanently'], why:'The logs show which rule is blocking. Fix it or back it out, and record it in ServiceNow.'},
+ {t:'Switching', q:'A new phone on a switch port gets no IP address. Other devices on the switch are fine.', o:['Check the port is enabled and on the right VLAN','Reboot the whole switch','Change the ISP DNS server'], why:'One port, one device: check port status, VLAN and PoE before touching anything shared.'},
+ {t:'Switching', q:'An access point will not power on after being moved to a new switch port.', o:['Check PoE is enabled on the port and the budget is not used up','Replace the access point immediately','Disable spanning tree'], why:'The AP takes its power from the port, so check PoE first, then the cable.'},
+ {t:'SD-WAN', q:'Users say video calls are choppy, but the site is online.', o:['Check loss, latency and jitter on each WAN link','Restart every PC','Upgrade the access points'], why:'Choppy calls point to link quality. Per-link metrics show whether to steer traffic or raise an ISP fault.'},
+ {t:'VPN', q:'A site-to-site VPN tunnel is down after the other side made a change.', o:['Compare both sides: peer address, key and encryption proposals, then read the VPN logs','Delete the tunnel and hope it rebuilds','Open all inbound ports'], why:'Mismatched settings are a common cause, and the logs name the phase that fails.'},
+ {t:'Routing', q:'A branch can reach the internet but not one server subnet at head office.', o:['Check there is a route to that subnet in both directions, then firewall rules','Change the branch Wi-Fi password','Replace the fibre patch lead'], why:'Internet working rules out the physical link. Look for a missing route or a policy block.'},
+ {t:'ITIL', q:'Several stores lose card payments at the same time. What do you do with the ticket?', o:['Raise it as a major incident and start communicating while you investigate','Log a low priority request for tomorrow','Raise a problem record and close the incident'], why:'Wide business impact means a major incident. Restore service first; root cause follows in problem management.'},
+ {t:'ITIL', q:'The same circuit has dropped four times this month. Each incident was closed.', o:['Open a problem record and investigate the root cause with the ISP','Keep closing each incident','Raise a standard change to ignore the alert'], why:'Repeated incidents are what problem management is for.'}
+];
+let topic = 'All', queue = [], at = 0, score = 0, tries = 0;
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x,y) => x[0]-y[0]).map(v => v[1]);
+function startTickets(t) {
+  topic = t; queue = shuffle(CASES.filter(c => t === 'All' || c.t === t)); at = 0; score = 0;
+  $('#topics').replaceChildren(); ['All', ...new Set(CASES.map(c => c.t))].forEach(n => { const b = el('button', n, $('#topics')); b.setAttribute('aria-pressed', n === topic); b.onclick = () => startTickets(n); });
+  drawCase();
+}
+function drawCase() {
+  const c = queue[at], last = at === queue.length-1; tries = 0;
+  $('#tno').textContent = c.t.toUpperCase() + ' · TICKET ' + (at+1) + ' OF ' + queue.length + ' · SOLVED FIRST TIME: ' + score; $('#q').textContent = c.q;
+  $('#opts').replaceChildren(); $('#feedback').textContent = ''; $('#next').hidden = true;
+  $('#research').href = 'https://www.google.com/search?q=' + encodeURIComponent('network troubleshooting ' + c.t + ' ' + c.q);
+  shuffle(c.o).forEach(o => { const b = el('button', o, $('#opts')); b.onclick = () => {
+    if (!$('#next').hidden) return;
+    tries++; const ok = o === c.o[0]; b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) { $('#feedback').textContent = 'Not the best first step. Try another.'; return; }
+    if (tries === 1) score++;
+    $('#feedback').textContent = c.why + (last ? ' Finished: ' + score + ' of ' + queue.length + ' first time.' : '');
+    $('#next').textContent = last ? 'Start again' : 'Next ticket'; $('#next').hidden = false;
+  }; });
+}
+$('#next').onclick = () => { if (at === queue.length-1) return startTickets(topic); at++; drawCase(); };
+startTickets('All');
+
+/* ===== experience tabs ===== */
+const WORK = {
+ 'Incidents': ['L1, L2 and L3 support for network, firewall and connectivity incidents','Participating in P1/P2 major incident investigations and service restoration','Root cause analysis with vendors, ISPs and internal teams','Resolving user-reported issues within SLA'],
+ 'Changes': ['Firewall policy changes and network configuration','Software and firmware upgrades and network migrations','Post-change validation and verification','Cisco switch and Meraki access point deployments and replacements'],
+ 'Monitoring': ['Watching infrastructure to keep business-critical services available','Analysing logs and alerts to spot bottlenecks early','Network health checks and proactive issue prevention'],
+ 'Teamwork': ['Working with server, cloud, security and application teams','Coordinating ISPs and field engineers on faults and circuit installs','Writing documentation, incident reports, knowledge articles and procedures']
+};
+function showTab(k) {
+  $('#tabBtns').replaceChildren(); Object.keys(WORK).forEach(n => { const b = el('button', n, $('#tabBtns')); b.setAttribute('aria-pressed', n === k); b.onclick = () => showTab(n); });
+  $('#tab').replaceChildren(); el('h3', k, $('#tab')); const u = el('ul', '', $('#tab')); WORK[k].forEach(x => el('li', x, u));
+}
+showTab('Incidents');
+
+/* ===== terminal ===== */
+const PORTS = {20:'FTP data',21:'FTP control',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',67:'DHCP server',68:'DHCP client',69:'TFTP',80:'HTTP',110:'POP3',123:'NTP',143:'IMAP',161:'SNMP',162:'SNMP traps',179:'BGP',389:'LDAP',443:'HTTPS',514:'Syslog',3389:'RDP'};
+const TERMS = { vlan:'Virtual LAN: splits one switch into separate networks.', nat:'Network Address Translation: maps private addresses to public ones.', dhcp:'Hands out IP addresses automatically.', dns:'Turns names into IP addresses.', ospf:'Link-state routing protocol used inside an organisation.', bgp:'Routing protocol between autonomous systems.', stp:'Spanning Tree Protocol: prevents switching loops.', sdwan:'Software-defined WAN: picks the best path across several links.', poe:'Power over Ethernet: power and data on one cable.', arp:'Finds the MAC address for an IP address.', vpn:'Encrypted tunnel across an untrusted network.', acl:'Access control list: permit and deny rules.' };
+const CHEATS = 'show ip interface brief   interface status and addresses\nshow vlan brief           VLANs and their ports\nshow interfaces status    speed, duplex, VLAN\nshow mac address-table    which MAC is on which port\nshow cdp neighbors        connected Cisco devices\nshow ip route             routing table\nshow spanning-tree        STP roles and states';
+function subnet(arg) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/.exec(arg || '');
+  if (!m || m.slice(1,5).some(x => x > 255) || m[5] > 32) return 'Usage: subnet 192.168.1.10/26';
+  const ip = m.slice(1,5).reduce((a,x) => a*256 + +x, 0), bits = +m[5], size = 2 ** (32-bits), net = Math.floor(ip/size)*size, bc = net+size-1;
+  const d = n => [24,16,8,0].map(b => Math.floor(n / 2**b) % 256).join('.');
+  return 'Mask       ' + d(2**32 - size) + '\nNetwork    ' + d(net) + '\nBroadcast  ' + d(bc) + (bits < 31 ? '\nHosts      ' + d(net+1) + ' - ' + d(bc-1) + ' (' + (size-2) + ')' : '\nAddresses  ' + size);
+}
+const go = p => () => { location.hash = p; return 'Opening ' + p + '…'; };
+const CMDS = {
+ help: () => 'About me:  whoami, skills, experience, training, traceroute career, ping naveen\nTools:     subnet <ip/prefix>, port <number>, define <term>, cisco, search <words>\nGo to:     home, gear, lab, play, learn, projects, about, contact\nOther:     theme, date, history, clear',
+ whoami: () => 'Naveen S, Network Engineer. 2+ years keeping enterprise networks running.',
+ skills: () => [...new Set(SKILLS.map(s => s[0]))].map(c => c + ': ' + SKILLS.filter(s => s[0] === c).map(s => s[1]).join(', ')).join('\n'),
+ experience: () => 'Hexaware Technologies: Network Engineer\nUK retail client, 2025-2026: network and firewall operations',
+ training: () => 'CCNA (in progress), Palo Alto Firewall, VMware SD-WAN, AWS Fundamentals, ITIL v4, GenAI and Prompt Engineering',
+ 'ping naveen': () => 'Reply from naveen: bytes=32 status=OPEN_TO_A_CHAT\nTry the contact command.',
+ 'traceroute career': () => ' 1  B.Sc. Information Technology (2022-2025)\n 2  Hexaware Technologies\n 3  Network and firewall operations, UK retail\n 4  Next hop: CCNA certification',
+ subnet, port: n => PORTS[n] ? 'Port ' + n + ': ' + PORTS[n] : 'Try a common port such as 22, 53 or 443.',
+ define: w => Object.hasOwn(TERMS, w) ? TERMS[w] : 'Known terms: ' + Object.keys(TERMS).join(', '),
+ cisco: () => CHEATS,
+ search: q => { if (!q) return 'Usage: search what is a trunk port'; window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener'); return 'Searching the web for "' + q + '" in a new tab.'; },
+ theme: () => { $('#theme').click(); return 'Theme switched.'; },
+ date: () => new Date().toString(),
+ history: () => hist.join('\n'),
+ contact: go('contact'), home: go('home'), lab: go('lab'), gear: go('gear'), play: go('play'), learn: go('learn'), projects: go('projects'), about: go('about')
+};
+const hist = []; let hi = 0;
+function run(raw) {
+  const c = raw.trim().replace(/\s+/g, ' '); if (!c) return;
+  const out = $('#out'), low = c.toLowerCase(); hist.push(c); hi = hist.length;
+  if (low === 'clear') { out.textContent = ''; return; }
+  const [head, ...rest] = low.split(' ');
+  const hits = (list, w) => list.includes(w) ? [w] : list.filter(k => k.startsWith(w));
+  const full = Object.keys(CMDS).filter(k => { const a = k.split(' '), b = low.split(' '); return a.length === b.length && a.every((x,i) => x.startsWith(b[i])); });
+  const one = Object.hasOwn(CMDS, low) ? [low] : full, arg = hits(['subnet','port','define','search'], head);
+  const reply = one.length === 1 ? CMDS[one[0]]('') : one.length > 1 ? 'Ambiguous: ' + one.join(', ') : rest.length && arg.length === 1 ? CMDS[arg[0]](rest.join(' ')) : /^(en|sh|conf)/.test(head) ? 'Switch commands work in the Switch lab. Type lab to open it.' : 'command not found. Type help.';
+  out.textContent += '$ ' + c + '\n' + reply + '\n\n';
+  out.scrollTop = out.scrollHeight;
+}
+$('#cli').onsubmit = e => { e.preventDefault(); run($('#cmd').value); $('#cmd').value = ''; };
+$('#cmd').onkeydown = e => {
+  const i = $('#cmd');
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hi = Math.max(0, Math.min(hist.length, hi + (e.key === 'ArrowUp' ? -1 : 1))); i.value = hist[hi] || ''; }
+  if (e.key === 'Tab' && i.value && !e.shiftKey) { const m = [...Object.keys(CMDS), 'clear'].find(k => k.startsWith(i.value.toLowerCase())); if (m && m !== i.value) { e.preventDefault(); i.value = m + (['subnet','port','define','search'].includes(m) ? ' ' : ''); } }
+};
+['help','subnet 192.168.1.10/26','port 443','define vlan','cisco','traceroute career'].forEach(c => el('button', c, $('#quick')).onclick = () => run(c));
+run('whoami');
+
+/* ===== contact ===== */
+const reach = $('#reach');
+const link = (label, url) => { const a = el('a', label, reach); a.className = 'btn'; a.href = url; a.rel = 'noopener'; if (url.startsWith('http')) a.target = '_blank'; };
+if (CONTACT.email) {
+  link('Email ' + CONTACT.email, 'mailto:' + CONTACT.email);
+  const b = el('button', 'Copy email', reach);
+  b.onclick = () => navigator.clipboard.writeText(CONTACT.email).then(() => b.textContent = 'Copied', () => b.textContent = CONTACT.email);
+}
+if (CONTACT.linkedin) link('LinkedIn', CONTACT.linkedin);
+if (CONTACT.instagram) link('Instagram', CONTACT.instagram);
+if (CONTACT.github) link('GitHub', CONTACT.github);
+if (!reach.children.length) el('p', 'Contact links are coming soon.', reach);
+
+/* ===== 3D gear lab ===== */
+const row = (part, face, type, n, x, y, w, h, gap) => Array.from({length:n}, (_, i) => ({part, face, type, x:x+i*(w+gap), y, w, h}));
+const one = (part, face, type, x, y, w, h) => ({part, face, type, x, y, w, h});
+const DEVICES = [
+ { name:'Meraki MS150 switch', what:'24-port PoE access switch, managed from the Meraki Dashboard.', w:442, h:44, d:270, color:'#8f9bab',
+   parts:{ ports:['24 Ethernet ports','front','Copper RJ45 ports for tills, phones, PCs and access points. PoE models power devices over the same cable.'],
+     sfp:['4 uplink slots','front','SFP or SFP+ slots, depending on the model, for the link to the rest of the network.'],
+     led:['Status LED and restore','front','The LED shows the switch state. The recessed button clears the local configuration.'],
+     stack:['2 stacking ports','back','QSFP28 ports that join switches into one stack.'],
+     mgmt:['Management port','back','A dedicated port for reaching the switch outside the data ports.'],
+     power:['Power and fans','back','The power supply and fans are built in on this series.'] },
+   items:[...row('ports','front','rj45',12,62,7,20,13,3), ...row('ports','front','rj45',12,62,24,20,13,3), ...row('sfp','front','sfp',4,352,17,18,11,3),
+     one('led','front','led',20,14,6,6), one('led','front','button',34,14,6,6),
+     ...row('stack','back','sfp',2,60,15,40,14,8), one('mgmt','back','rj45',180,13,22,18), one('power','back','power',370,9,44,26), ...row('power','back','fan',3,240,7,30,30,8)] },
+ { name:'SD-WAN Edge 610', what:'Dell-built VeloCloud appliance that sends traffic over the best available WAN link.', w:210, h:44, d:180, color:'#59636f',
+   parts:{ led:['Service LED','front','Shows the state of the platform, WAN links and VeloCloud service.'],
+     lan:['LAN ports GE1 and GE2','back','Connect to the store switch.'], wan:['WAN ports GE3 to GE6','back','Connect to ISP circuits such as broadband or fibre.'],
+     sfp:['2 SFP slots','back','For fibre hand-offs.'], con:['Console and reset','back','Mini-USB console for local access, plus a factory reset button.'],
+     usb:['USB ports','right','USB 3.0 ports on the side.'], power:['Power input','back','DC input from an external adapter.'] },
+   items:[one('led','front','led',20,19,12,6), one('con','back','usb',8,24,10,6), one('con','back','button',11,11,5,5), ...row('sfp','back','sfp',2,26,17,17,11,3),
+     ...row('lan','back','rj45',2,70,16,15,13,2), ...row('wan','back','rj45',4,110,16,15,13,2), one('power','back','power',184,15,16,15), ...row('usb','right','usb',2,60,19,14,7,8)] },
+ { name:'Palo Alto PA-440', what:'Branch firewall that applies security policy to traffic.', w:205, h:44, d:225, color:'#b9bfc8',
+   parts:{ ports:['8 Ethernet ports','front','Copper ports for network traffic, assigned to security zones.'], mgmt:['Management port','front','Used for web and SSH administration, separate from traffic ports.'],
+     con:['Console ports','front','RJ45 and micro-USB console access for when the network is unreachable.'], usb:['2 USB ports','front','For administration, including bootstrapping the firewall.'],
+     led:['6 status LEDs','front','Show hardware status at a glance.'], power:['2 power inputs','back','One adapter is included. A second adds redundancy.'], gnd:['Ground stud','back','Connects the firewall to earth.'] },
+   items:[...row('ports','front','rj45',4,82,8,14,12,2), ...row('ports','front','rj45',4,82,25,14,12,2), one('mgmt','front','rj45',62,25,14,12), one('con','front','rj45',44,25,14,12), one('con','front','usb',46,12,10,5),
+     ...row('usb','front','usb',2,156,29,13,6,3), ...row('led','front','led',6,8,12,3,3,2), ...row('power','back','power',2,110,14,26,18,14), one('gnd','back','stud',30,16,12,12)] },
+ { name:'Meraki access point', what:'Ceiling-mounted Wi-Fi access point, managed from the Meraki Dashboard.', w:240, h:240, d:40, color:'#eef0f3',
+   parts:{ led:['Status LED','front','Its colour shows whether the access point is starting up, online or unable to reach the network.'],
+     eth:['Ethernet port','back','One cable carries both data and PoE power from the switch.'], mount:['Mount points','back','The unit clips to a bracket on a wall or ceiling.'] },
+   items:[one('led','front','led',105,200,30,6), one('eth','back','rj45',106,150,28,24), ...row('mount','back','stud',2,60,70,18,18,84)] }
+];
+const FACES = ['front','back','left','right','top','bottom'];
+const size = (d, f) => f === 'front' || f === 'back' ? [d.w, d.h] : f === 'left' || f === 'right' ? [d.d, d.h] : [d.w, d.d];
+function drawFace(cv, dev, face, sel, k) {
+  const [W,H] = size(dev, face); cv.width = W*k; cv.height = H*k;
+  const c = cv.getContext('2d'); c.scale(k, k);
+  const g = c.createLinearGradient(0,0,0,H); g.addColorStop(0, dev.color); g.addColorStop(1, dev.color);
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  c.fillStyle = face === 'top' ? '#ffffff22' : '#00000022'; c.fillRect(0,0,W,H);
+  c.strokeStyle = '#00000066'; c.lineWidth = 1.5; c.strokeRect(.75,.75,W-1.5,H-1.5);
+  const box = (x,y,w,h,col) => { c.fillStyle = col; c.fillRect(x,y,w,h); };
+  if ((face === 'left' || face === 'right') && dev.h < 100) for (let x = W*.55; x < W*.9; x += 8) box(x, H*.25, 3, H*.5, '#00000088');
+  if (face === 'top') { c.fillStyle = dev.h < 100 ? '#0d1b2e' : '#5d6b80'; c.font = '600 ' + Math.min(22, W/14) + 'px sans-serif'; c.textAlign = 'center'; c.fillText(dev.name, W/2, H/2); }
+  dev.items.filter(i => i.face === face).forEach(i => {
+    const {x,y,w,h,type} = i;
+    if (type === 'rj45') { box(x,y,w,h,'#c9ced6'); box(x+1.5,y+1.5,w-3,h-3,'#10141c'); box(x+w*.3,y+h-4,w*.4,3,'#10141c'); box(x+3,y+3,w-6,2,'#d4a637'); box(x+1.5,y+h-3,3,2,'#3ddc84'); }
+    else if (type === 'sfp') { box(x,y,w,h,'#dfe3e8'); box(x+2,y+2,w-4,h-4,'#1c2330'); }
+    else if (type === 'usb') { box(x,y,w,h,'#dfe3e8'); box(x+1.5,y+1.5,w-3,h-3,'#1c2330'); }
+    else if (type === 'led') box(x,y,w,h,'#3ddc84');
+    else if (type === 'button' || type === 'stud' || type === 'fan') {
+      c.beginPath(); c.arc(x+w/2, y+h/2, w/2, 0, 7); c.fillStyle = '#2a3140'; c.fill(); c.strokeStyle = '#d0d5dd'; c.lineWidth = 1; c.stroke();
+      if (type === 'fan') { c.strokeStyle = '#8c97a8'; for (let r = 4; r < w/2; r += 4) { c.beginPath(); c.arc(x+w/2, y+h/2, r, 0, 7); c.stroke(); } } }
+    else if (type === 'power') { box(x,y,w,h,'#11151d'); for (let n = 1; n < 4; n++) box(x+n*w/4-1,y+h*.3,2,h*.4,'#cfd4dc'); }
+    if (i.part === sel) { c.strokeStyle = '#ffc21a'; c.lineWidth = 2.5; c.shadowColor = '#ffc21a'; c.shadowBlur = 8; c.strokeRect(x-1.5,y-1.5,w+3,h+3); c.shadowBlur = 0; }
+  });
+}
+let dev = DEVICES[0], sel = 'ports', rx = -12, ry = -28, spinning = false;
+const stage = $('#stage'), box3 = $('#box');
+const faceEls = Object.fromEntries(FACES.map(f => [f, el('canvas', '', box3)]));
+const turn = () => box3.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+function build() {
+  if (!stage.clientWidth) return;
+  const s = Math.min(stage.clientWidth / (Math.hypot(dev.w, dev.d) * 1.12), stage.clientHeight / (Math.max(dev.h, dev.d) * 1.25)) * +$('#zoom').value;
+  const [W,H,D] = [dev.w*s, dev.h*s, dev.d*s];
+  const T = { front:`translateZ(${D/2}px)`, back:`rotateY(180deg) translateZ(${D/2}px)`, right:`rotateY(90deg) translateZ(${W/2}px)`, left:`rotateY(-90deg) translateZ(${W/2}px)`, top:`rotateX(90deg) translateZ(${H/2}px)`, bottom:`rotateX(-90deg) translateZ(${H/2}px)` };
+  FACES.forEach(f => { const cv = faceEls[f], [a,b] = size(dev, f); drawFace(cv, dev, f, sel, Math.max(2, s*2.5));
+    cv.style.width = a*s + 'px'; cv.style.height = b*s + 'px'; cv.style.transform = `translate(-50%,-50%) ${T[f]}`; });
+  turn();
+}
+function lab() {
+  $('#devs').replaceChildren(); DEVICES.forEach(d => { const b = el('button', d.name, $('#devs')); b.setAttribute('aria-pressed', d === dev); b.onclick = () => { dev = d; sel = Object.keys(d.parts)[0]; rx = -12; ry = -28; lab(); }; });
+  $('#dname').textContent = dev.name; $('#dwhat').textContent = dev.what;
+  $('#parts').replaceChildren(); Object.entries(dev.parts).forEach(([k,p]) => { const b = el('button', p[0], $('#parts')); b.setAttribute('aria-pressed', k === sel);
+    b.onclick = () => { sel = k; setSpin(false); [rx, ry] = {front:[-8,-12], back:[-8,168], right:[-8,-72]}[p[1]]; lab(); }; });
+  const p = dev.parts[sel]; $('#pinfo').textContent = p[2];
+  $('#close-t').textContent = 'Close-up of the ' + (p[1] === 'right' ? 'side' : p[1]) + ' panel';
+  const [a] = size(dev, p[1]); drawFace($('#close'), dev, p[1], sel, 5); $('#close').style.width = (a > 300 ? 1000 : a > 200 && dev.h > 100 ? 340 : 700) + 'px';
+  build();
+}
+function setSpin(v) { spinning = v; $('#spin').setAttribute('aria-pressed', v); if (v) requestAnimationFrame(spinStep); }
+function spinStep() { if (!spinning) return; ry += .5; turn(); requestAnimationFrame(spinStep); }
+$('#spin').onclick = () => setSpin(!spinning);
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { setSpin(false); [rx, ry] = b.dataset.view.split(',').map(Number); turn(); });
+let last = null;
+stage.onpointerdown = e => { last = [e.clientX, e.clientY]; stage.setPointerCapture(e.pointerId); setSpin(false); };
+stage.onpointermove = e => { if (!last) return; ry += (e.clientX - last[0]) * .5; rx = Math.max(-90, Math.min(90, rx - (e.clientY - last[1]) * .5)); last = [e.clientX, e.clientY]; turn(); };
+stage.onpointerup = stage.onpointercancel = () => last = null;
+stage.onkeydown = e => { const m = {ArrowLeft:[0,-15], ArrowRight:[0,15], ArrowUp:[15,0], ArrowDown:[-15,0]}[e.key]; if (!m) return; e.preventDefault(); rx += m[0]; ry += m[1]; turn(); };
+$('#zoom').oninput = build;
+addEventListener('resize', build); addEventListener('pagechange', build);
+lab();
+
+/* ===== switch lab: a small Cisco IOS-style simulator ===== */
+const VL = [10,20,30,40,50];
+const freshLab = () => ({
+  host: 'STORE-SW1',
+  vlans: { 1:'default', 10:'MANAGER', 20:'ADMIN', 30:'HR', 40:'TILLS', 50:'WIFI' },
+  ports: [['manager','Manager PC',10],['admin','Admin PC',20],['hr','HR PC',30],['till','Till',40],['wifi','Wi-Fi AP',50],['printer','Printer',20],['spare','Spare port',1],['uplink','Router uplink',1]]
+    .map(([key,label,vlan], i) => ({ n:i+1, key, label, vlan, mode: key === 'uplink' ? 'trunk' : 'access', up: key !== 'spare', ip: key === 'spare' || key === 'uplink' ? '' : `192.168.${vlan}.${key === 'printer' ? 20 : 10}`, desc: label, allowed: [...VL] }))
+});
+let lab_ = freshLab(), mode = 'priv', curIf = null, curVlan = null, fault = null;
+const HOSTS = () => lab_.ports.filter(p => p.ip !== '' || !['spare','uplink'].includes(p.key)).filter(p => !['spare','uplink'].includes(p.key));
+const uplink = () => lab_.ports[7];
+
+/* can this device reach its gateway on the router? */
+function gateway(p) {
+  if (!p.up) return `${p.label}: port Gi0/${p.n} is shut down.`;
+  if (p.mode !== 'access') return `${p.label}: Gi0/${p.n} is a trunk, a PC needs an access port.`;
+  const m = /^192\.168\.(\d+)\.(\d+)$/.exec(p.ip);
+  if (!m || +m[2] < 2 || +m[2] > 254) return `${p.label}: the IP address ${p.ip || '(empty)'} is not a usable host address.`;
+  if (+m[1] !== p.vlan) return `${p.label}: IP ${p.ip} does not belong to VLAN ${p.vlan} (expected 192.168.${p.vlan}.x).`;
+  const u = uplink();
+  if (!u.up) return 'The router uplink Gi0/8 is shut down.';
+  if (u.mode !== 'trunk') return 'Gi0/8 must be a trunk to carry the VLANs to the router.';
+  if (!u.allowed.includes(p.vlan)) return `VLAN ${p.vlan} is not allowed on the trunk Gi0/8.`;
+  if (!VL.includes(p.vlan)) return `The router has no gateway for VLAN ${p.vlan}.`;
+  return '';
+}
+function canReach(a, b) {
+  if (HOSTS().some(x => x !== a && x.ip === a.ip)) return `Duplicate IP address ${a.ip}.`;
+  if (a.up && b.up && a.mode === 'access' && b.mode === 'access' && a.vlan === b.vlan && a.ip.split('.')[2] === b.ip.split('.')[2]) return '';
+  return gateway(a) || gateway(b);
+}
+
+/* ---- command parser: any unique short form works ---- */
+const range = s => s.split(',').flatMap(x => { const [a,b=a] = x.split('-').map(Number); return a >= 1 && b <= 4094 && b - a < 100 ? Array.from({length:b-a+1}, (_,i) => a+i) : [NaN]; });
+const ifNum = t => { const m = /^([a-z]+)0\/([1-8])$/i.exec(t); return m && 'gigabitethernet'.startsWith(m[1].toLowerCase()) ? +m[2] : null; };
+const PARAM = { '<n>': t => /^\d+$/.test(t) && +t >= 1 && +t <= 4094, '<if>': t => ifNum(t) !== null, '<list>': t => /^[\d,-]+$/.test(t) && range(t).every(v => v >= 1), '<word>': () => true, '<text>': () => true };
+const CLI = { exec:[], priv:[], config:[], if:[], vlan:[] };
+const cmd = (modes, syntax, fn) => modes.split(' ').forEach(m => CLI[m].push({ p: syntax.split(' '), fn }));
+const PR = () => lab_.host + ({ exec:'>', priv:'#', config:'(config)#', if:'(config-if)#', vlan:'(config-vlan)#' })[mode];
+const pad = (s, n) => String(s).padEnd(n);
+const short = p => 'Gi0/' + p.n;
+const status = p => !p.up ? 'disabled' : p.key === 'spare' ? 'notconnect' : 'connected';
+const show = {
+  vlan: () => 'VLAN Name        Ports\n' + Object.entries(lab_.vlans).map(([v,n]) => pad(v,5) + pad(n,12) + lab_.ports.filter(p => p.mode === 'access' && p.vlan === +v).map(short).join(', ')).join('\n'),
+  status: () => 'Port   Name           Status      Vlan\n' + lab_.ports.map(p => pad(short(p),7) + pad(p.desc.slice(0,14),15) + pad(status(p),12) + (p.mode === 'trunk' ? 'trunk' : p.vlan)).join('\n'),
+  trunk: () => { const t = lab_.ports.filter(p => p.mode === 'trunk' && p.up); return t.length ? 'Port   Vlans allowed\n' + t.map(p => pad(short(p),7) + (p.allowed.join(',') || 'none')).join('\n') : 'No trunk ports are up.'; },
+  ipint: () => 'Interface   IP-Address    Status                Protocol\nVlan10      192.168.10.2  up                    up\n' + lab_.ports.map(p => pad(short(p),12) + pad('unassigned',14) + pad(!p.up ? 'administratively down' : status(p) === 'connected' ? 'up' : 'down',22) + (status(p) === 'connected' ? 'up' : 'down')).join('\n'),
+  mac: () => 'Vlan  Mac Address     Port\n' + HOSTS().filter(p => p.up).map(p => pad(p.vlan,6) + pad('0000.1111.000' + p.n,16) + short(p)).join('\n'),
+  run: () => 'hostname ' + lab_.host + '\n' + Object.entries(lab_.vlans).filter(([v]) => v > 1).map(([v,n]) => `vlan ${v}\n name ${n}`).join('\n') + '\n' + lab_.ports.map(p => `interface GigabitEthernet0/${p.n}\n description ${p.desc}\n switchport mode ${p.mode}\n ` + (p.mode === 'trunk' ? 'switchport trunk allowed vlan ' + p.allowed.join(',') : 'switchport access vlan ' + p.vlan) + (p.up ? '' : '\n shutdown')).join('\n') + '\nend',
+  intf: n => { const p = lab_.ports[n-1]; return `GigabitEthernet0/${n} is ${p.up ? (status(p) === 'connected' ? 'up' : 'down') : 'administratively down'}\n  Description: ${p.desc}\n  Mode: ${p.mode}, ${p.mode === 'trunk' ? 'allowed ' + p.allowed.join(',') : 'VLAN ' + p.vlan}`; }
+};
+cmd('exec', 'enable', () => { mode = 'priv'; });
+cmd('priv', 'enable', () => '');
+cmd('priv', 'disable', () => { mode = 'exec'; });
+cmd('priv', 'configure terminal', () => { mode = 'config'; return 'Enter configuration commands, one per line.  End with "end".'; });
+cmd('exec priv', 'show vlan', show.vlan); cmd('exec priv', 'show vlan brief', show.vlan);
+cmd('exec priv', 'show interfaces status', show.status);
+cmd('exec priv', 'show interfaces trunk', show.trunk);
+cmd('exec priv', 'show interfaces <if>', a => show.intf(ifNum(a[0])));
+cmd('exec priv', 'show ip interface brief', show.ipint);
+cmd('exec priv', 'show mac address-table', show.mac);
+cmd('priv', 'show running-config', show.run);
+cmd('priv', 'write', () => 'Building configuration...\n[OK]'); cmd('priv', 'write memory', () => 'Building configuration...\n[OK]');
+cmd('priv', 'copy running-config startup-config', () => 'Building configuration...\n[OK]');
+cmd('priv', 'reload', () => { lab_ = freshLab(); fault = null; mode = 'priv'; return 'Lab reset to the starting configuration.'; });
+const ping = (a, b) => { const why = canReach(a, b); return `Ping ${a.label} -> ${b.label} (${b.ip || 'no IP'})\n` + (why ? '.....  Success rate is 0 percent\nWhy: ' + why : '!!!!!  Success rate is 100 percent'); };
+const find = t => HOSTS().find(p => p.ip === t || p.key.startsWith(t.toLowerCase()));
+cmd('exec priv', 'ping <word> <word>', ([x,y]) => { const a = find(x), b = find(y); return a && b ? ping(a, b) : 'Use: ping manager hr  (manager, admin, hr, till, wifi, printer)'; });
+cmd('exec priv', 'ping <word>', ([x]) => { const b = find(x); if (!b) return 'Unknown host. Try: ping hr'; const why = gateway(b); return why ? '.....  Success rate is 0 percent\nWhy: ' + why : '!!!!!  Success rate is 100 percent'; });
+cmd('config', 'hostname <word>', ([w]) => { lab_.host = w.replace(/[^\w-]/g,'').slice(0,20) || lab_.host; });
+cmd('config if vlan', 'vlan <n>', ([v]) => { curVlan = +v; lab_.vlans[curVlan] ||= 'VLAN' + String(curVlan).padStart(4,'0'); mode = 'vlan'; });
+cmd('config', 'no vlan <n>', ([v]) => +v === 1 ? '% Default VLAN 1 may not be deleted.' : void delete lab_.vlans[+v]);
+cmd('vlan', 'name <word>', ([w]) => { lab_.vlans[curVlan] = w.slice(0,11); });
+cmd('config if vlan', 'interface <if>', ([t]) => { curIf = lab_.ports[ifNum(t)-1]; mode = 'if'; });
+cmd('if', 'switchport mode access', () => { curIf.mode = 'access'; });
+cmd('if', 'switchport mode trunk', () => { curIf.mode = 'trunk'; });
+cmd('if', 'switchport access vlan <n>', ([v]) => { curIf.vlan = +v; if (!lab_.vlans[+v]) { lab_.vlans[+v] = 'VLAN' + v.padStart(4,'0'); return '% Access VLAN does not exist. Creating vlan ' + v; } });
+cmd('if', 'switchport trunk allowed vlan <list>', ([l]) => { curIf.allowed = range(l); });
+cmd('if', 'switchport trunk allowed vlan add <list>', ([l]) => { curIf.allowed = [...new Set([...curIf.allowed, ...range(l)])].sort((a,b) => a-b); });
+cmd('if', 'switchport trunk allowed vlan remove <list>', ([l]) => { const r = range(l); curIf.allowed = curIf.allowed.filter(v => !r.includes(v)); });
+cmd('if', 'shutdown', () => { curIf.up = false; return `%LINK-5-CHANGED: Interface GigabitEthernet0/${curIf.n}, changed state to administratively down`; });
+cmd('if', 'no shutdown', () => { curIf.up = true; return `%LINK-3-UPDOWN: Interface GigabitEthernet0/${curIf.n}, changed state to up`; });
+cmd('if', 'description <text>', ([t]) => { curIf.desc = t; });
+cmd('config if vlan', 'end', () => { mode = 'priv'; });
+cmd('config', 'exit', () => { mode = 'priv'; });
+cmd('if vlan', 'exit', () => { mode = 'config'; });
+cmd('exec priv', 'exit', () => { mode = 'exec'; });
+
+/* walk the words one at a time, like IOS does */
+function match(line, m) {
+  const words = line.trim().replace(/\b(g[a-z]*)\s+(0\/\d)/i, '$1$2').split(/\s+/);
+  let set = CLI[m], args = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i], lw = w.toLowerCase();
+    const keys = [...new Set(set.filter(c => c.p[i] && c.p[i][0] !== '<' && c.p[i].startsWith(lw)).map(c => c.p[i]))];
+    const key = keys.includes(lw) ? lw : keys.length === 1 ? keys[0] : null;
+    if (keys.length > 1 && !key) return { err: `% Ambiguous command: "${line}"  (${keys.join(' or ')}?)` };
+    if (key) set = set.filter(c => c.p[i] === key);
+    else {
+      set = set.filter(c => PARAM[c.p[i]]?.(w));
+      if (!set.length) return { err: `% Invalid input: "${w}". Type ? to see what fits here.` };
+      if (set.some(c => c.p[i] === '<text>')) { args.push(words.slice(i).join(' ')); return { c: set.find(c => c.p[i] === '<text>'), args }; }
+      args.push(w);
+    }
+  }
+  const done = set.find(c => c.p.length === words.length);
+  return done ? { c: done, args } : { err: '% Incomplete command.' };
+}
+function options(line, m) {  // next words that could follow
+  const words = line.split(/\s+/), last = words.pop().toLowerCase();
+  let set = CLI[m];
+  words.forEach((w,i) => { const exact = set.filter(c => c.p[i] === w.toLowerCase()), pre = set.filter(c => c.p[i]?.startsWith(w.toLowerCase())); set = exact.length ? exact : pre.length ? pre : set.filter(c => PARAM[c.p[i]]?.(w)); });
+  return [...new Set(set.map(c => c.p[words.length]).filter(k => k && (k[0] === '<' ? !last : k.startsWith(last))))];
+}
+function ios(line) {
+  line = line.trim(); if (!line) return;
+  const out = $('#sout'), was = PR(); let reply;
+  if (line.endsWith('?')) reply = options(line.slice(0,-1), mode).join('   ') || 'No matching commands.';
+  else {
+    let m = mode, text = line;
+    const d = /^do\s+(.+)$/i.exec(line);
+    if (d && !['exec','priv'].includes(mode)) { m = 'priv'; text = d[1]; }
+    const r = match(text, m);
+    reply = r.err || r.c.fn(r.args) || '';
+  }
+  out.textContent += was + ' ' + line + '\n' + (reply ? reply + '\n' : '');
+  shist.push(line); si = shist.length;
+  paintLab(); out.scrollTop = out.scrollHeight;
+}
+
+/* ---- store panel, challenges, buttons ---- */
+const FAULTS = [
+  ['HR cannot work', 'HR says their PC cannot reach the printer.', 'Check which VLAN the HR port is in: sh vl br', s => { s.ports[2].vlan = 40; }, () => !canReach(lab_.ports[2], lab_.ports[5])],
+  ['Till is offline', 'The till cannot reach the manager PC.', 'Check the port status: sh int status', s => { s.ports[3].up = false; }, () => !canReach(lab_.ports[3], lab_.ports[0])],
+  ['Wi-Fi is down', 'Wi-Fi users cannot reach the admin PC, but wired PCs are fine.', 'Look at the trunk: sh int tr', s => { s.ports[7].allowed = [10,20,30,40]; }, () => !canReach(lab_.ports[4], lab_.ports[1]) && !canReach(lab_.ports[2], lab_.ports[0])],
+  ['Manager PC', 'The manager PC cannot reach anything after it was rebuilt.', 'Compare its IP address with its VLAN.', s => { s.ports[0].ip = '192.168.20.55'; }, () => !canReach(lab_.ports[0], lab_.ports[2])]
+];
+function paintLab() {
+  $('#sprompt').textContent = PR();
+  const box = $('#store'); box.replaceChildren();
+  lab_.ports.forEach(p => {
+    const host = !['spare','uplink'].includes(p.key), why = host ? gateway(p) : '';
+    const card = el('div', '', box); card.className = 'dev' + (!p.up ? ' off' : why ? ' bad' : ' ok');
+    el('b', p.label, card); el('small', `Gi0/${p.n} · ${!p.up ? 'shut down' : host ? (why ? 'no network' : 'online') : p.key === 'spare' ? 'nothing plugged in' : p.mode}`, card);
+    if (p.mode === 'access') {
+      const l = el('label', 'VLAN', card), s = el('select', '', l); s.id = 'v' + p.n;
+      Object.entries(lab_.vlans).forEach(([v,n]) => { const o = el('option', v + ' ' + n, s); o.value = v; o.selected = +v === p.vlan; });
+      if (!lab_.vlans[p.vlan]) { const o = el('option', p.vlan + ' (deleted)', s); o.selected = true; }
+      s.onchange = () => { p.vlan = +s.value; paintLab(); };
+    }
+    if (host) { const l = el('label', 'IP', card), i = el('input', '', l); i.id = 'ip' + p.n; i.value = p.ip; i.onchange = () => { p.ip = i.value.trim(); paintLab(); }; }
+    const t = el('button', p.up ? 'Shut port' : 'Enable port', card); t.onclick = () => { p.up = !p.up; paintLab(); };
+  });
+  if (fault !== null && FAULTS[fault][4]()) { $('#task').textContent = 'Fixed! ' + FAULTS[fault][0] + ' is resolved. Pick another fault.'; $('#task').className = 'done'; fault = null; $('#hint').hidden = true; }
+}
+const shist = []; let si = 0;
+$('#scli').onsubmit = e => { e.preventDefault(); ios($('#scmd').value); $('#scmd').value = ''; };
+$('#scmd').onkeydown = e => {
+  const i = $('#scmd');
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); si = Math.max(0, Math.min(shist.length, si + (e.key === 'ArrowUp' ? -1 : 1))); i.value = shist[si] || ''; }
+  if (e.key === 'Tab' && i.value && !e.shiftKey) { const o = options(i.value, mode).filter(k => k[0] !== '<'); if (o.length === 1) { e.preventDefault(); i.value = i.value.replace(/\S*$/, o[0]) + ' '; } }
+  if (e.key === '?') { e.preventDefault(); ios(i.value + '?'); }
+};
+const TRY = {
+  'Look around': ['sh vl br','sh int status','sh int tr','sh ip int br','sh run','sh mac add'],
+  'Test': ['ping manager hr','ping till printer','ping wifi admin'],
+  'Change things': ['conf t','int g0/3','sw acc vlan 20','shut','no shut','end','wr']
+};
+Object.entries(TRY).forEach(([g, list]) => { const d = el('div', '', $('#try')); d.className = 'quick'; el('span', g, d); list.forEach(c => el('button', c, d).onclick = () => ios(c)); });
+FAULTS.forEach((f,i) => el('button', f[0], $('#faults')).onclick = () => { lab_ = freshLab(); mode = 'priv'; fault = i; f[3](lab_); $('#task').textContent = f[1]; $('#task').className = ''; $('#hint').hidden = false; $('#hint').textContent = 'Show hint'; paintLab(); });
+$('#hint').onclick = () => $('#hint').textContent = FAULTS[fault][2];
+$('#reset').onclick = () => { lab_ = freshLab(); mode = 'priv'; fault = null; $('#sout').textContent = ''; $('#task').textContent = 'Lab reset. Pick a fault, or explore.'; $('#task').className = ''; $('#hint').hidden = true; paintLab(); };
+['from','to'].forEach((id,k) => HOSTS().forEach((p,i) => { const o = el('option', p.label, $('#'+id)); o.value = p.key; o.selected = i === k*2; }));
+$('#pingBtn').onclick = () => ios(`ping ${$('#from').value} ${$('#to').value}`);
+$('#sout').textContent = 'Short commands work (en, conf t, sh ip int br). Type ? for help.\n';
+paintLab();
+
+/* ===== learn page: add a line to add a resource ===== */
+const RES = [
+ ['Cisco','CCNA exam topics (v2.0)','The official list of what the new exam covers.','https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf','ccna vlan routing switching subnet exam'],
+ ['Cisco','Cisco CCNA page','Certification details and exam information.','https://www.cisco.com/go/ccna','ccna certification'],
+ ['Cisco','Meraki documentation','Guides for switches, access points and the Dashboard.','https://documentation.meraki.com','meraki wifi switch vlan wireless'],
+ ['SD-WAN','VeloCloud resources','VeloCloud, now part of Arista.','https://www.arista.com/en/support/velocloud-resources','velocloud sdwan wan orchestrator'],
+ ['Security','Palo Alto documentation','Firewall and Panorama administration guides.','https://docs.paloaltonetworks.com','firewall policy nat vpn panorama'],
+ ['Cloud','AWS documentation','Start with Amazon VPC for cloud networking.','https://docs.aws.amazon.com/vpc/','aws vpc cloud subnet'],
+ ['Tools','Wireshark documentation','How to capture and read packets.','https://www.wireshark.org/docs/','packet capture tcp dns'],
+ ['Tools','Python tutorial','The official starting point for scripting.','https://docs.python.org/3/tutorial/','python script automation'],
+ ['Standards','RFC Editor','The standards behind internet protocols.','https://www.rfc-editor.org','rfc tcp ip bgp ospf protocol']
+];
+let rt = 'All';
+function drawRes() {
+  const q = $('#fq').value.trim().toLowerCase();
+  $('#rtopics').replaceChildren(); ['All', ...new Set(RES.map(r => r[0]))].forEach(n => { const b = el('button', n, $('#rtopics')); b.setAttribute('aria-pressed', n === rt); b.onclick = () => { rt = n; drawRes(); }; });
+  const list = RES.filter(r => (rt === 'All' || r[0] === rt) && (!q || r.join(' ').toLowerCase().includes(q)));
+  $('#res').replaceChildren(); $('#resNone').hidden = list.length > 0;
+  list.forEach(r => { const a = el('a', '', $('#res')); a.href = r[3]; a.target = '_blank'; a.rel = 'noopener'; el('h3', r[1], a); el('span', r[2], a); el('small', r[0], a); });
+}
+$('#fq').oninput = drawRes;
+$('#find').onsubmit = e => { e.preventDefault(); const q = $('#fq').value.trim(); if (q) window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener'); };
+drawRes();
+const REF = [['Common ports', Object.entries(PORTS).map(([n,v]) => n + '  ' + v).join('\n')], ['OSI layers', '7 Application\n6 Presentation\n5 Session\n4 Transport\n3 Network\n2 Data link\n1 Physical'], ['Cisco show commands', CHEATS], ['Private IPv4 ranges', '10.0.0.0/8\n172.16.0.0/12\n192.168.0.0/16']];
+REF.forEach(([t, body]) => { const d = el('details', '', $('#refs')); el('summary', t, d); el('pre', body, d); });
+
+/* ===== search palette + back to top ===== */
+const open_ = u => () => window.open(u, '_blank', 'noopener');
+const jump = h => () => { location.hash = h; };
+const ITEMS = [
+ ...[['Home','home'],['Gear lab','gear'],['Switch lab: CLI and VLANs','lab'],['Play: tickets and terminal','play'],['Learn and research','learn'],['Projects','projects'],['About me','about'],['Contact','contact']].map(([n,h]) => [n, 'Page', jump(h)]),
+ ...DEVICES.map(d => [d.name, '3D model', () => { dev = d; sel = Object.keys(d.parts)[0]; lab(); location.hash = 'gear'; }]),
+ ...RES.map(r => [r[1], 'Resource', open_(r[3])]),
+ ['Switch light or dark theme', 'Action', () => $('#theme').click()],
+ ['LinkedIn', 'Profile', open_(CONTACT.linkedin)], ['GitHub', 'Profile', open_(CONTACT.github)], ['Instagram', 'Profile', open_(CONTACT.instagram)]
+];
+const pal = $('#pal'); let found = [], cur = 0;
+function drawPal() {
+  const q = $('#pq').value.toLowerCase(); found = ITEMS.filter(i => (i[0] + ' ' + i[1]).toLowerCase().includes(q)); cur = Math.max(0, Math.min(cur, found.length-1));
+  $('#plist').replaceChildren();
+  if (!found.length) el('p', 'Nothing matches that.', $('#plist'));
+  found.forEach((i,n) => { const b = el('button', '', $('#plist')); el('span', i[0], b); el('small', i[1], b); b.className = n === cur ? 'sel' : ''; b.onclick = () => pick(n); });
+  $('#plist .sel')?.scrollIntoView({block:'nearest'});
+}
+function pick(n) { const i = found[n]; if (!i) return; pal.close(); i[2](); }
+function openPal() { if (pal.open) return pal.close(); $('#pq').value = ''; cur = 0; drawPal(); pal.showModal(); }
+$('#openSearch').onclick = openPal;
+$('#pq').oninput = () => { cur = 0; drawPal(); };
+$('#pq').onkeydown = e => { if (e.key === 'ArrowDown') { cur++; drawPal(); e.preventDefault(); } if (e.key === 'ArrowUp') { cur--; drawPal(); e.preventDefault(); } if (e.key === 'Enter') { e.preventDefault(); pick(cur); } };
+pal.onclick = e => { if (e.target === pal) pal.close(); };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(); } });
+addEventListener('scroll', () => $('#up').hidden = scrollY < 500, { passive: true });
+$('#up').onclick = () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+
+/* ===== projects from GitHub ===== */
+let asked = false;
+async function loadRepos() {
+  if (asked || location.hash !== '#projects') return;
+  asked = true;
+  try {
+    const r = await fetch('https://api.github.com/users/NaveeN4RK/repos?sort=pushed&per_page=30');
+    if (!r.ok) throw new Error(r.status);
+    const list = (await r.json()).filter(x => !x.fork && x.name.toLowerCase() !== 'naveen4rk.github.io');
+    $('#repoMsg').textContent = list.length ? '' : 'First projects are on the way.';
+    list.forEach(x => {
+      const a = el('a', '', $('#repos')); a.href = x.html_url; a.target = '_blank'; a.rel = 'noopener';
+      el('h3', x.name, a); el('span', x.description || 'No description yet.', a);
+      el('small', (x.language ? x.language + ' · ' : '') + 'updated ' + new Date(x.pushed_at).toLocaleDateString('en-GB', {month:'short', year:'numeric'}), a);
+    });
+  } catch {
+    asked = false;
+    $('#repoMsg').textContent = 'The project list could not load right now. You can see everything on GitHub.';
+  }
+}
+addEventListener('pagechange', loadRepos);
+route();
+</script>
+</body>
+</html>
